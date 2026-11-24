@@ -83,14 +83,17 @@
       if (box) { box.querySelector('.pccl-err').textContent = msg || ''; return; }
       if (!document.getElementById('pccl-css')) { const s = document.createElement('style'); s.id = 'pccl-css'; s.textContent = CSS; document.head.appendChild(s); }
       box = document.createElement('div'); box.className = 'pccl-wrap';
-      box.innerHTML = `<form class="pccl-box" aria-label="로그인"><h2>참드레 프로그램 로그인</h2><p>등록된 이메일과 비밀번호를 넣어 주세요. 한 번 로그인하면 이 기기에서는 계속 유지됩니다.</p>
-        <input type="email" name="e" placeholder="이메일" autocomplete="username" required><input type="password" name="p" placeholder="비밀번호" autocomplete="current-password" required>
+      box.innerHTML = `<form class="pccl-box" aria-label="로그인"><h2>참드레 프로그램 로그인</h2><p>아이디와 비밀번호를 넣어 주세요. 한 번 로그인하면 이 기기에서는 계속 유지됩니다.</p>
+        <input type="text" name="e" placeholder="아이디" autocomplete="username" autocapitalize="none" spellcheck="false" required><input type="password" name="p" placeholder="비밀번호" autocomplete="current-password" required>
         <p class="pccl-err">${msg || ''}</p><button type="submit">로그인</button></form>`;
       box.querySelector('form').addEventListener('submit', async (ev) => {
         ev.preventDefault(); const f = ev.target; const err = f.querySelector('.pccl-err'); err.textContent = '확인 중…';
         try {
-          const { error } = await client().auth.signInWithPassword({ email: f.e.value.trim(), password: f.p.value });
-          if (error) { err.textContent = /invalid/i.test(error.message) ? '이메일 또는 비밀번호가 맞지 않습니다.' : '로그인 실패: ' + error.message; return; }
+          // 아이디만 넣으면 @chamdre.app 을 붙임 (이메일 전체를 넣어도 됨)
+          const id = f.e.value.trim().replace(/\s+/g, '').toLowerCase();
+          const email = id.includes('@') ? id : id + '@chamdre.app';
+          const { error } = await client().auth.signInWithPassword({ email, password: f.p.value });
+          if (error) { err.textContent = /invalid/i.test(error.message) ? '아이디 또는 비밀번호가 맞지 않습니다.' : '로그인 실패: ' + error.message; return; }
           box.remove(); box = null; if (loginDone) { const d = loginDone; loginDone = null; d(); }
         } catch (e) { err.textContent = '로그인 실패: ' + (e.message || e); }
       });

@@ -46,7 +46,7 @@ h1{font-size:22px;margin:8px 0 4px}.sub{color:var(--sub);font-size:14px;margin:0
   await window.__pcCloud.start();
   let email = '';
   try { const { data } = await window.__pcCloud.client().auth.getSession(); email = (data && data.session && data.session.user && data.session.user.email) || ''; } catch (e) {}
-  who.textContent = email ? email + ' 로그인됨' : '로그인됨';
+  who.textContent = email ? email.replace(/@chamdre\.app$/i, '') + ' 로그인됨' : '로그인됨';
   document.getElementById('list').hidden = false;
   const out = document.getElementById('out'); out.hidden = false;
   out.onclick = async () => { if (confirm('로그아웃할까요?')) { await window.__pcCloud.logout(); location.reload(); } };
