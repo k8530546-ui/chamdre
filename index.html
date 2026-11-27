@@ -13,7 +13,7 @@ h1{font-size:22px;margin:8px 0 4px}.sub{color:var(--sub);font-size:14px;margin:0
 .warn{background:#fff4e5;border:1px solid #f0c789;border-radius:10px;padding:12px;font-size:14px;line-height:1.6}
 </style></head><body><main>
 <h1>참드레 프로그램</h1>
-<p class="sub"><span id="who">로그인 확인 중…</span><button id="out" hidden>로그아웃</button></p>
+<p class="sub"><span id="who">로그인 확인 중…</span><button id="upd" title="사이트에서 최신 목록을 다시 받아 옵니다">🔄 최신버전 갱신</button><button id="out" hidden>로그아웃</button></p>
 <div id="list" hidden>
 <a class="it" href="tonghap/"><b>🗂</b><span>참드레 통합관리</span><i>장부 아이디</i></a>
 <h3 style="font-size:14px;color:var(--sub);margin:18px 0 8px">매장 · 현장 (재고파악 · 발주)</h3>
@@ -42,6 +42,16 @@ h1{font-size:22px;margin:8px 0 4px}.sub{color:var(--sub);font-size:14px;margin:0
 <p class="tip">📱 폰 홈 화면에 추가하면 앱처럼 쓸 수 있어요 (브라우저 메뉴 → 홈 화면에 추가).<br>💻 PC 자료 올리기·백업은 PC 크롬에서 <a href="tools/">자료 옮기기 도구</a>를 쓰세요.</p>
 </main>
 <script>
+document.getElementById('upd').onclick = async (ev) => {
+  const btn = ev.currentTarget; btn.disabled = true; btn.textContent = '갱신 중…';
+  try {
+    if (window.caches) { for (const k of await caches.keys()) await caches.delete(k); }
+    if (navigator.serviceWorker) { for (const r of await navigator.serviceWorker.getRegistrations()) await r.update().catch(() => {}); }
+    await fetch(location.pathname, { cache: 'reload' });
+    for (const s of ['js/pc-cloud.js', 'js/cloud-config.js']) await fetch(s, { cache: 'reload' }).catch(() => {});
+  } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.href);
+};
 (async () => {
   const who = document.getElementById('who');
   if (!window.__pcCloud) { who.innerHTML = '<span class="warn">클라우드 연결 정보가 아직 없습니다 (_pc\\cloud-config.js).</span>'; return; }
